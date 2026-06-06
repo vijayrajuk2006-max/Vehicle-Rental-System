@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vehicle Rental System</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f4f6f9;
+padding:20px;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h1{
+text-align:center;
+color:#2563eb;
+margin-bottom:20px;
+}
+
+.form{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:10px;
+margin-bottom:20px;
+}
+
+input,select{
+padding:10px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+button{
+padding:10px;
+border:none;
+background:#2563eb;
+color:white;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#1d4ed8;
+}
+
+.search{
+margin-bottom:20px;
+}
+
+.search input{
+width:100%;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:10px;
+text-align:center;
+}
+
+th{
+background:#2563eb;
+color:white;
+}
+
+.available{
+color:green;
+font-weight:bold;
+}
+
+.rented{
+color:red;
+font-weight:bold;
+}
+
+.return-btn{
+background:green;
+}
+
+.delete-btn{
+background:red;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🚗 Vehicle Rental System</h1>
+
+<div class="form">
+<input type="text" id="vehicleName" placeholder="Vehicle Name">
+<select id="vehicleType">
+<option>Car</option>
+<option>Bike</option>
+<option>Scooter</option>
+<option>Truck</option>
+</select>
+<input type="number" id="price" placeholder="Rent Per Day (₹)">
+<button onclick="addVehicle()">Add Vehicle</button>
+</div>
+
+<div class="search">
+<input type="text" id="search" placeholder="Search Vehicle..." onkeyup="searchVehicle()">
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Vehicle</th>
+<th>Type</th>
+<th>Rent/Day</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="vehicleTable"></tbody>
+</table>
+
+</div>
+
+<script>
+
+let vehicles =
+JSON.parse(localStorage.getItem("vehicles")) || [];
+
+function saveData(){
+localStorage.setItem(
+"vehicles",
+JSON.stringify(vehicles)
+);
+}
+
+function addVehicle(){
+
+const name =
+document.getElementById("vehicleName").value;
+
+const type =
+document.getElementById("vehicleType").value;
+
+const price =
+document.getElementById("price").value;
+
+if(!name || !price){
+alert("Fill all fields");
+return;
+}
+
+vehicles.push({
+name,
+type,
+price,
+status:"Available"
+});
+
+saveData();
+renderVehicles();
+
+document.getElementById("vehicleName").value="";
+document.getElementById("price").value="";
+}
+
+function rentVehicle(index){
+
+vehicles[index].status="Rented";
+
+saveData();
+renderVehicles();
+}
+
+function returnVehicle(index){
+
+vehicles[index].status="Available";
+
+saveData();
+renderVehicles();
+}
+
+function deleteVehicle(index){
+
+vehicles.splice(index,1);
+
+saveData();
+renderVehicles();
+}
+
+function renderVehicles(data = vehicles){
+
+const table =
+document.getElementById("vehicleTable");
+
+table.innerHTML="";
+
+data.forEach((vehicle,index)=>{
+
+table.innerHTML += `
+<tr>
+<td>${vehicle.name}</td>
+<td>${vehicle.type}</td>
+<td>₹${vehicle.price}</td>
+<td class="${vehicle.status==='Available' ? 'available' : 'rented'}">
+${vehicle.status}
+</td>
+
+<td>
+${
+vehicle.status==="Available"
+?
+`<button onclick="rentVehicle(${index})">Rent</button>`
+:
+`<button class="return-btn" onclick="returnVehicle(${index})">Return</button>`
+}
+
+<button class="delete-btn"
+onclick="deleteVehicle(${index})">
+Delete
+</button>
+</td>
+
+</tr>
+`;
+
+});
+
+}
+
+function searchVehicle(){
+
+const keyword =
+document.getElementById("search").value.toLowerCase();
+
+const filtered =
+vehicles.filter(vehicle =>
+vehicle.name.toLowerCase().includes(keyword) ||
+vehicle.type.toLowerCase().includes(keyword)
+);
+
+renderVehicles(filtered);
+}
+
+renderVehicles();
+
+</script>
+
+</body>
+</html>
